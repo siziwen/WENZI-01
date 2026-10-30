@@ -1,0 +1,12 @@
+const fs=require('node:fs'),path=require('node:path'),Module=require('node:module'),ts=require('typescript');
+const ROOT=process.cwd();const o=Module._resolveFilename;
+Module._resolveFilename=function(r,p,...a){if(r.startsWith('@/')){const t=path.join(ROOT,r.slice(2));for(const e of ['','.ts','.tsx','/index.ts'])if(fs.existsSync(t+e)&&fs.statSync(t+e).isFile())return o.call(this,t+e,p,...a);}if(r==='server-only')return path.join(ROOT,'_import/server-only-stub.js');return o.call(this,r,p,...a)};
+require.extensions['.ts']=function(m,f){m._compile(ts.transpileModule(fs.readFileSync(f,'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2020,esModuleInterop:true},fileName:f}).outputText,f)};
+const req=r=>require(path.join(ROOT,r));
+const show=(rel)=>{const m=req(rel);console.log('\n=== '+rel+' ===');for(const k of Object.keys(m)){const v=m[k];let d;if(v===undefined)d='undefined';else if(Array.isArray(v))d=`[${v.length}] `+JSON.stringify(v[0]===undefined?null:v[0]).slice(0,220);else if(v&&typeof v==='object')d='{'+Object.keys(v).slice(0,12).join(',')+'}';else d=JSON.stringify(v).slice(0,100);console.log(' '+k+' : '+d);}};
+show('lib/nihai/renji.ts');show('lib/nihai/diji.ts');show('lib/ziwei/sihua.ts');show('lib/nihai/index.ts');
+const f=req('lib/ziwei/famous.ts').FAMOUS_PERSONS[0];console.log('\nFAMOUS[0] keys: '+Object.keys(f).join(','));console.log(JSON.stringify(f).slice(0,700));
+const tj=req('lib/nihai/tianji.ts');const m0=tj.TIANJI_MODULES[0];console.log('\nTIANJI module0 keys: '+Object.keys(m0).join(','));console.log('chapter keys: '+Object.keys((m0.chapters||[{}])[0]).join(','));
+const hex=tj.HEXAGRAMS[0];console.log('\nHEX keys: '+Object.keys(hex).join(','));
+const fs0=tj.FENGSHUI_ENTRIES[0];console.log('FS keys: '+Object.keys(fs0).join(','));
+const ep=tj.TIANJI_EPISODES[0];console.log('EP keys: '+Object.keys(ep).join(','));
